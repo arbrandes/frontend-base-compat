@@ -124,7 +124,7 @@ createLegacyPluginApp({
 });
 ```
 
-The shim ships `defaultRouteMap`, a curated `mfeId -> routeRoles[]` table covering the legacy MFEs whose frontend-base ports already exist (`learner-dashboard`, `authn`, ...). Override or extend it via the `routeMap` argument the same way as `slotMap`/`widgetMap`.
+The shim ships `defaultRouteMap`, a curated `mfeId -> routeRoles[]` table covering the legacy MFEs whose frontend-base ports already exist: `account`, `admin-console`, `authn`, `catalog`, `communications`, `gradebook`, `learner-dashboard`, `learning`, and `profile`. Override or extend it via the `routeMap` argument the same way as `slotMap`/`widgetMap`.
 
 If `mfeId` is set but neither the supplied `routeMap` nor `defaultRouteMap` has an entry for it, the shim warns once and registers the app as a no-op.
 
