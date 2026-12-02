@@ -1,6 +1,7 @@
 import { SlotMap, SlotMappingEntry } from '../../types';
 
 const headerAppId = 'org.openedx.frontend.app.header';
+const learningHeaderAppId = 'org.openedx.frontend.app.learning.header';
 
 const desktopLeftSlotId = 'org.openedx.frontend.slot.header.desktopLeft.v1';
 const desktopRightSlotId = 'org.openedx.frontend.slot.header.desktopRight.v1';
@@ -19,6 +20,7 @@ const mobileLogoWidgetId = 'org.openedx.frontend.widget.header.mobileLogo.v1';
 const desktopPrimaryLinksWidgetId = 'org.openedx.frontend.widget.header.desktopPrimaryLinks.v1';
 const desktopSecondaryLinksWidgetId = 'org.openedx.frontend.widget.header.desktopSecondaryLinks.v1';
 const desktopAuthenticatedMenuWidgetId = 'org.openedx.frontend.widget.header.desktopAuthenticatedMenu.v1';
+const learningCourseInfoWidgetId = 'org.openedx.frontend.widget.learning.courseInfo.v1';
 
 /* Items of the user dropdown, which desktop and mobile share in the shell. */
 const userMenuEntry: SlotMappingEntry = {
@@ -55,8 +57,6 @@ const secondaryMenuEntry: SlotMappingEntry = {
  *   - `header_desktop_user_menu_toggle.v1`, `header_mobile_user_menu_trigger.v1`
  *     and `header_learning_user_menu_toggle.v1`: the toggle is a fixed
  *     `AvatarButton`, not a slot.
- *   - `header_learning_course_info.v1`: the course bar shows tabs, not the
- *     course org, number and title.
  */
 export const headerSlotMap: SlotMap = {
   /* ----- Desktop ----- */
@@ -147,6 +147,24 @@ export const headerSlotMap: SlotMap = {
   },
 
   /* ----- Learning ----- */
+  /* Learning's own slot around the whole learning header; one shell header serves both layouts. */
+  'org.openedx.frontend.layout.header_learning.v1': {
+    sourceAliases: ['header_slot'],
+    targetSlotId: desktopRightSlotId,
+    extraTargetSlotIds: [mobileRightSlotId],
+    targetDefaultContent: {
+      slotIds: [desktopLeftSlotId, desktopRightSlotId, mobileCenterSlotId, mobileMenuLinksSlotId, mobileRightSlotId],
+      fromAppIds: [headerAppId],
+    },
+  },
+  /* Learning's port puts the course org, number and title among the primary links. */
+  'org.openedx.frontend.layout.header_learning_course_info.v1': {
+    sourceAliases: ['course_info_slot'],
+    targetSlotId: primaryLinksSlotId,
+    targetDefaultContent: {
+      widgetMap: { [learningCourseInfoWidgetId]: primaryLinksSlotId },
+    },
+  },
   'org.openedx.frontend.layout.header_learning_help.v1': {
     sourceAliases: ['learning_help_slot'],
     targetSlotId: secondaryLinksSlotId,
@@ -160,6 +178,11 @@ export const headerSlotMap: SlotMap = {
   'org.openedx.frontend.layout.header_learning_user_menu.v1': {
     sourceAliases: ['learning_user_menu_slot'],
     ...userMenuEntry,
+    /* Learning's port adds the Dashboard link the legacy learning menu had. */
+    targetDefaultContent: {
+      slotIds: [authMenuSlotId],
+      fromAppIds: [headerAppId, learningHeaderAppId],
+    },
   },
   'org.openedx.frontend.layout.header_learning_logged_out_items.v1': {
     sourceAliases: ['learning_logged_out_items_slot'],

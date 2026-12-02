@@ -550,6 +550,22 @@ describe('translate', () => {
     ['org.openedx.frontend.layout.learning_header_actions.v2', DESKTOP_RIGHT],
     ['org.openedx.frontend.layout.studio_footer_help_section.v1', 'org.openedx.frontend.slot.footer.desktopTop.v1'],
     ['org.openedx.frontend.layout.studio_footer_help-content.v1', 'org.openedx.frontend.slot.footer.desktopTop.v1'],
+    ['course_info_slot', 'org.openedx.frontend.slot.header.primaryLinks.v1'],
+    ['notifications_discussions_sidebar_slot', 'org.openedx.frontend.slot.learning.auxiliarySidebar.v1'],
+    ['right_sidebar_trigger_slot', 'org.openedx.frontend.slot.learning.auxiliarySidebarTrigger.v1'],
+    [
+      'org.openedx.frontend.learning.course_tab_links.v1',
+      'org.openedx.frontend.slot.header.courseNavigationBar.extraContent.v1',
+    ],
+    [
+      'org.openedx.frontend.special_exams.submitted_timed_exam_instructions.v1',
+      'org.openedx.frontend.slot.learning.submittedTimedExamInstructions.v1',
+    ],
+    ['id_verification_page_plugin', 'org.openedx.frontend.slot.account.idVerificationPage.v1'],
+    [
+      'org.openedx.frontend.profile.additional_profile_fields.v1',
+      'org.openedx.frontend.slot.profile.additionalProfileFields.v1',
+    ],
   ])('routes %s Inserts to %s', (legacyId, targetSlotId) => {
     const ops = translate({
       envConfig: envConfig([{
@@ -569,7 +585,7 @@ describe('translate', () => {
     'org.openedx.frontend.layout.header_desktop_user_menu_toggle.v1',
     'org.openedx.frontend.layout.header_mobile_user_menu_trigger.v1',
     'org.openedx.frontend.layout.header_learning_user_menu_toggle.v1',
-    'course_info_slot',
+    'org.openedx.frontend.learning.upgrade_panel.v1',
     'studio_footer_logo_slot',
     'org.openedx.frontend.layout.studio_footer_help_button.v1',
   ])('skips %s with a warning, as the shell has no equivalent', (legacyId) => {
@@ -584,6 +600,19 @@ describe('translate', () => {
     });
     expect(ops).toEqual([]);
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining(`no mapping for legacy slot id "${legacyId}"`));
+  });
+
+  it('routes header_learning Inserts to both the desktop and mobile layouts', () => {
+    const ops = translate({
+      envConfig: envConfig([{
+        op: 'insert',
+        widget: { id: 'acme.widget', type: 'DIRECT_PLUGIN', RenderWidget: SimpleWidget },
+      }], { slotId: 'header_slot' }),
+      slotMap: defaultSlotMap,
+      widgetMap: {},
+      apps: [],
+    });
+    expect(ops.map((o) => o.slotId)).toEqual([DESKTOP_RIGHT, 'org.openedx.frontend.slot.header.mobileRight.v1']);
   });
 
   it('uses the curated widgetMap to remove the help button widget for learning_help_slot Hide default_contents', () => {
